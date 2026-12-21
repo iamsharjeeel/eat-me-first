@@ -1,0 +1,13 @@
+import Dexie, { type Table } from "dexie";
+export type Place = "Fridge" | "Freezer" | "Pantry";
+export type Food = { id?: number; name: string; qty: number; unit: string; place: Place; added: string; expires: string; price: number; category: string };
+export type Log = { id?: number; name: string; qty: number; unit: string; kind: "used" | "wasted"; at: string; value: number };
+export type Shopping = { id?: number; name: string; qty: number; unit: string; done: boolean };
+class KitchenDB extends Dexie { foods!: Table<Food, number>; logs!: Table<Log, number>; shopping!: Table<Shopping, number>; constructor(){ super("eat-me-first"); this.version(1).stores({foods:"++id,name,place,expires",logs:"++id,kind,at",shopping:"++id,name,done"}); } }
+export const db = new KitchenDB();
+export const isoDay = (d = new Date()) => { const x = new Date(d.getTime()-d.getTimezoneOffset()*60000); return x.toISOString().slice(0,10); };
+export const addDays = (day:string,n:number) => { const d=new Date(day+"T12:00:00"); d.setDate(d.getDate()+n); return isoDay(d); };
+export const daysLeft = (day:string) => Math.round((new Date(day+"T12:00:00").getTime()-new Date(isoDay()+"T12:00:00").getTime())/86400000);
+export const shelf:Record<string,number> = {milk:7,eggs:28,chicken:2,"chicken breast":2,beef:3,spinach:5,lettuce:7,tomatoes:7,cheese:21,yogurt:14,bread:5,rice:365,pasta:365,carrots:21,apples:28,bananas:5,potatoes:30,butter:30,salmon:2};
+export const expiryFor=(name:string,place:Place,from=isoDay())=>{const key=name.toLowerCase();const base=shelf[key]??7;const days=place==="Freezer"?(base<30?180:365):place==="Pantry"?(base<10?7:base):base;return addDays(from,days);};
+export async function seed(){if(await db.foods.count())return;const rows:[string,number,string,Place,number][]=[["Milk",1,"carton","Fridge",4.5],["Chicken breast",500,"g","Fridge",8],["Spinach",1,"bag","Fridge",3],["Eggs",6,"pcs","Fridge",3.2],["Greek yogurt",2,"cups","Fridge",2.5],["Tomatoes",4,"pcs","Fridge",2],["Cheddar",200,"g","Fridge",3.5],["Carrots",5,"pcs","Fridge",1.5],["Salmon",2,"fillets","Freezer",12],["Peas",1,"bag","Freezer",3],["Rice",1,"kg","Pantry",3],["Pasta",2,"packs","Pantry",2],["Potatoes",4,"pcs","Pantry",2],["Apples",3,"pcs","Pantry",2],["Bread",1,"loaf","Pantry",2.5],["Butter",1,"block","Fridge",3],["Lemons",2,"pcs","Fridge",1.5],["Mushrooms",1,"pack","Fridge",2],["Ground beef",400,"g","Freezer",7],["Black beans",2,"cans","Pantry",2]];for(const [name,qty,unit,place,price] of rows){const age=name==="Spinach"?4:name==="Chicken breast"?1:name==="Milk"?5:0;const added=addDays(isoDay(),-age);await db.foods.add({name,qty,unit,place,added,expires:expiryFor(name,place,added),price,category:"General"});} }
