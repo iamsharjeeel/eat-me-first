@@ -120,18 +120,22 @@ export async function moveFood(id:number,to:Place,today=isoDay()) {
   await db.transaction("rw",db.foods,async()=>{const food=await db.foods.get(id);if(!food)throw new Error("Food item no longer exists");await db.foods.put({...planStorageMove(food,to,today),id});});
 }
 export async function seed() {
-  if(await db.foods.count())return;
-  const rows:[string,number,string,Place,number][]=[
-    ["Milk",1,"carton","Fridge",4.5],["Chicken breast",500,"g","Fridge",0.016],["Spinach",1,"bag","Fridge",3],
-    ["Eggs",6,"pcs","Fridge",0.53],["Greek yogurt",2,"cups","Fridge",2.5],["Tomatoes",4,"pcs","Fridge",0.5],
-    ["Cheddar",200,"g","Fridge",0.018],["Carrots",5,"pcs","Fridge",0.3],["Salmon",2,"fillets","Freezer",6],
-    ["Peas",1,"bag","Freezer",3],["Rice",1,"kg","Pantry",3],["Pasta",2,"packs","Pantry",2],
-    ["Potatoes",4,"pcs","Pantry",0.5],["Apples",3,"pcs","Pantry",0.67],["Bread",1,"loaf","Pantry",2.5],
-    ["Butter",1,"block","Fridge",3],["Lemons",2,"pcs","Fridge",0.75],["Mushrooms",1,"pack","Fridge",2],
-    ["Ground beef",400,"g","Freezer",0.018],["Black beans",2,"cans","Pantry",1.25]
-  ];
-  for(const [name,qty,unit,place,price] of rows){
-    const age=name==="Spinach"?4:name==="Chicken breast"?1:name==="Milk"?5:0,added=addDays(isoDay(),-age);
-    await db.foods.add({name,qty,unit,place,added,expires:expiryFor(name,place,added),price,category:"General"});
-  }
+  // The read/write transaction serializes concurrent StrictMode effect calls:
+  // only the first caller sees an empty table and inserts the sample rows.
+  await db.transaction("rw",db.foods,async()=>{
+    if(await db.foods.count())return;
+    const rows:[string,number,string,Place,number][]=[
+      ["Milk",1,"carton","Fridge",4.5],["Chicken breast",500,"g","Fridge",0.016],["Spinach",1,"bag","Fridge",3],
+      ["Eggs",6,"pcs","Fridge",0.53],["Greek yogurt",2,"cups","Fridge",2.5],["Tomatoes",4,"pcs","Fridge",0.5],
+      ["Cheddar",200,"g","Fridge",0.018],["Carrots",5,"pcs","Fridge",0.3],["Salmon",2,"fillets","Freezer",6],
+      ["Peas",1,"bag","Freezer",3],["Rice",1,"kg","Pantry",3],["Pasta",2,"packs","Pantry",2],
+      ["Potatoes",4,"pcs","Pantry",0.5],["Apples",3,"pcs","Pantry",0.67],["Bread",1,"loaf","Pantry",2.5],
+      ["Butter",1,"block","Fridge",3],["Lemons",2,"pcs","Fridge",0.75],["Mushrooms",1,"pack","Fridge",2],
+      ["Ground beef",400,"g","Freezer",0.018],["Black beans",2,"cans","Pantry",1.25]
+    ];
+    for(const [name,qty,unit,place,price] of rows){
+      const age=name==="Spinach"?4:name==="Chicken breast"?1:name==="Milk"?5:0,added=addDays(isoDay(),-age);
+      await db.foods.add({name,qty,unit,place,added,expires:expiryFor(name,place,added),price,category:"General"});
+    }
+  });
 }
