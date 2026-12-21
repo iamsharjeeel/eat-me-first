@@ -48,5 +48,5 @@ test("quick add splits a comma-separated list into inventory items",async({page}
   await page.getByRole("button",{name:"Add items"}).click();
   await page.getByRole("button",{name:"Kitchen"}).click();
   await expect(page.locator(".food-name b").filter({hasText:/^eggs$/})).toBeVisible();
-  await expect(page.locator(".food").filter({hasText:"chicken"})).toBeVisible();
+  await expect(page.locator(".food-name b").filter({hasText:/^chicken$/})).toBeVisible();
 });
