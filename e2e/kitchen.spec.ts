@@ -10,7 +10,7 @@ test("sample kitchen seeds exactly 20 items once on mobile",async({page})=>{
 test("recipe cooking deducts compatible quantities from inventory",async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  await page.getByRole("button",{name:"Recipes"}).click();
+  await page.getByRole("button",{name:"Recipes",exact:true}).click();
   const recipe=page.locator(".recipe").filter({hasText:"Chicken fried rice"});
   await expect(recipe).toBeVisible();
   await recipe.getByRole("button",{name:"Cook and deduct ingredients"}).click();
@@ -47,6 +47,6 @@ test("quick add splits a comma-separated list into inventory items",async({page}
   await page.getByPlaceholder("Quick add: 2 eggs, milk, 500g chicken").fill("2 eggs, milk, 500g chicken");
   await page.getByRole("button",{name:"Add items"}).click();
   await page.getByRole("button",{name:"Kitchen"}).click();
-  await expect(page.locator(".food").filter({hasText:"eggs"})).toBeVisible();
+  await expect(page.locator(".food-name b").filter({hasText:/^eggs$/})).toBeVisible();
   await expect(page.locator(".food").filter({hasText:"chicken"})).toBeVisible();
 });
