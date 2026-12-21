@@ -31,9 +31,9 @@ describe("freezer lifecycle",()=>{
     expect(thawed.place).toBe("Fridge"); expect(thawed.expires).toBe("2026-02-02");
     expect(thawed.frozenAt).toBeUndefined(); expect(thawed.preFreezeDaysLeft).toBeUndefined();
   });
-  it("does not extend an item that was already expired when frozen",()=>{
+  it("refuses to freeze an item already past its expiry date",()=>{
     const expired={...base,expires:"2026-01-01"};
-    expect(planStorageMove(expired,"Freezer","2026-01-02").preFreezeDaysLeft).toBe(1);
+    expect(()=>planStorageMove(expired,"Freezer","2026-01-02")).toThrow(/Expired food/);
   });
 });
 
