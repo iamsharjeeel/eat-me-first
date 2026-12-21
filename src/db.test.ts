@@ -1,3 +1,3 @@
 import {describe,it,expect} from "vitest";
-import {addDays,daysLeft,expiryFor} from "./db";
-describe("date helpers",()=>{it("crosses month end",()=>expect(addDays("2026-01-30",3)).toBe("2026-02-02"));it("handles leap day",()=>expect(addDays("2024-02-28",1)).toBe("2024-02-29"));it("calculates date differences",()=>expect(daysLeft("2026-12-25")).toBeGreaterThanOrEqual(0));it("estimates longer freezer storage",()=>expect(daysLeft(expiryFor("chicken","Freezer"))).toBeGreaterThan(daysLeft(expiryFor("chicken","Fridge"))));});
+import {addDays,daysLeft,expiryFor,isoDay} from "./db";
+describe("date helpers",()=>{it("crosses month end",()=>expect(addDays("2026-01-30",3)).toBe("2026-02-02"));it("handles leap day",()=>expect(addDays("2024-02-28",1)).toBe("2024-02-29"));it("calculates date differences",()=>expect(daysLeft(addDays(isoDay(),3))).toBeGreaterThanOrEqual(0));it("estimates longer freezer storage",()=>expect(daysLeft(expiryFor("chicken","Freezer"))).toBeGreaterThan(daysLeft(expiryFor("chicken","Fridge"))));});
