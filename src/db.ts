@@ -75,7 +75,9 @@ export const expiryFor = (name: string, place: Place, from = isoDay()) => addDay
 export const planStorageMove = (food: Food, to: Place, today = isoDay()): Food => {
   if (food.place===to) return food;
   if (to==="Freezer" && food.place!=="Freezer") {
-    const remaining=daysLeft(food.expires,today);\n    if(remaining<0) throw new Error("Expired food should not be frozen for later use");\n    const safeRemaining=Math.max(1,remaining);
+    const remaining=daysLeft(food.expires,today);
+    if(remaining<0) throw new Error("Expired food should not be frozen for later use");
+    const safeRemaining=Math.max(1,remaining);
     return {...food,place:to,frozenAt:today,preFreezeDaysLeft:safeRemaining,expires:expiryFor(food.name,"Freezer",today)};
   }
   if (food.place==="Freezer" && to!=="Freezer") {
